@@ -26,51 +26,34 @@
         }
     </script>
     <style>
+        /* ===== IMPRESIÓN: reporte compacto de 1 página (no afecta la pantalla) ===== */
+        #reporte { display: none; }
         @media print {
-            @page {
-                size: letter portrait;
-                margin: 0.3cm;
+            @page { size: letter portrait; margin: 1cm; }
+            html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
+            body > *:not(#reporte) { display: none !important; }
+            #reporte {
+                display: block; margin: 0 !important; color: #1e293b; font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.35;
+                -webkit-print-color-adjust: exact; print-color-adjust: exact;
             }
-            .no-print {
-                display: none !important;
-            }
-            body {
-                background: white !important;
-                color: black !important;
-                font-size: 8.5pt !important;
-                padding: 0 !important;
-            }
-            .print-container {
-                box-shadow: none !important;
-                border: none !important;
-                padding: 0 !important;
-                max-width: 100% !important;
-                width: 100% !important;
-            }
-            input, select {
-                border: none !important;
-                background: transparent !important;
-                padding: 0 !important;
-                font-weight: bold;
-                height: auto !important;
-            }
-            .space-y-6 > :not([hidden]) ~ :not([hidden]) {
-                margin-top: 0.4rem !important;
-            }
-            .space-y-3 > :not([hidden]) ~ :not([hidden]) {
-                margin-top: 0.2rem !important;
-            }
-            .p-4, .sm\:p-6, .p-5 {
-                padding: 0.35rem !important;
-            }
-            .py-1 {
-                padding-top: 0.05rem !important;
-                padding-bottom: 0.05rem !important;
-            }
-            h1 { font-size: 14pt !important; }
-            h2 { font-size: 9pt !important; }
-            .text-3xl { font-size: 16pt !important; }
-            .text-2xl { font-size: 13pt !important; }
+            #reporte header { display: flex; align-items: center; gap: 14px; border-bottom: 3px solid #075985; padding-bottom: 8px; }
+            #reporte header img { height: 42px; }
+            #reporte h1 { font-size: 16pt; font-weight: 700; margin: 0; color: #0c4a6e; }
+            #reporte header p { margin: 0; color: #64748b; }
+            #reporte section { border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; margin-top: 10px; break-inside: avoid; }
+            #reporte h2 { font-size: 10pt; font-weight: 700; text-transform: uppercase; color: #075985; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; margin: 0 0 6px; }
+            #reporte .rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; }
+            #reporte .tres { grid-template-columns: 1fr 1fr 1fr; }
+            #reporte small { display: block; font-size: 8pt; color: #475569; }
+            #reporte b { font-size: 11pt; }
+            #reporte .m { color: #8b95a5; font-size: 9.5pt; margin-left: 4px; }
+            #reporte .res { border: 1px solid #cbd5e1; border-radius: 6px; text-align: center; padding: 7px; }
+            #reporte .res b { display: block; font-size: 15pt; }
+            #reporte .res.principal { border: 2px solid #075985; background: #f0f7ff; }
+            #reporte .res.principal b { font-size: 24pt; color: #0c4a6e; }
+            #reporte .detalle { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 9pt; color: #475569; }
+            #reporte .detalle b { font-size: 9pt; color: #1e293b; }
+            #reporte footer { text-align: center; font-style: italic; font-size: 8.5pt; color: #64748b; margin-top: 12px; }
         }
     </style>
 </head>
@@ -189,7 +172,7 @@
                         <input type="number" step="any" id="altura_elevar" value="" oninput="calculate()" class="w-full mt-1 p-2 bg-amber-50 border border-amber-300 rounded font-semibold text-slate-800">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-700">Presión de Descarga (Pies)</label>
+                        <label class="block text-xs font-medium text-slate-700">Presión de Descarga (PSI)</label>
                         <input type="number" step="any" id="presion_descarga" value="" oninput="calculate()" class="w-full mt-1 p-2 bg-amber-50 border border-amber-300 rounded font-semibold text-slate-800">
                     </div>
                 </div>
@@ -384,6 +367,81 @@
             </p>
         </form>
     </div>
+
+    <!-- Reporte solo para impresión / PDF -->
+    <div id="reporte">
+        <header>
+            <img src="Logo-Hidropal.png" alt="Hidropal">
+            <div><h1>Cálculo de C.D.T.</h1><p>Hidropal - División de Bombas</p></div>
+        </header>
+        <section>
+            <h2>1. Datos del Cliente / Proyecto</h2>
+            <div class="rejilla tres">
+                <div><small>Nombre del Cliente</small><b data-de="cliente_nombre"></b></div>
+                <div><small>Empresa</small><b data-de="cliente_empresa"></b></div>
+                <div><small>Fecha</small><b data-de="fecha"></b></div>
+                <div><small>Tipo de Pozo</small><b data-de="tipo_pozo"></b></div>
+                <div><small>Tipo Corriente Disponible</small><b data-de="tipo_corriente"></b></div>
+            </div>
+        </section>
+        <section>
+            <h2>2. Perfil del Pozo y Distancias</h2>
+            <div class="rejilla">
+                <div><small>Diámetro de Pozo (Pulgadas)</small><b data-de="diametro_pozo"></b></div>
+                <div><small>Profundidad de Pozo (Pies)</small><b data-de="profundidad"></b><span class="m" data-metros="profundidad"></span></div>
+                <div><small>Nivel Estático o Espejo de Agua (Pies)</small><b data-de="nivel_estatico"></b><span class="m" data-metros="nivel_estatico"></span></div>
+                <div><small>Nivel Dinámico (Pies)</small><b data-de="nivel_dinamico"></b><span class="m" data-metros="nivel_dinamico"></span></div>
+                <div><small>Punto Instalación Bomba o Setting (Pies)</small><b data-de="punto_instalacion"></b><span class="m" data-metros="punto_instalacion"></span></div>
+                <div><small>Distancia Horizontal a Llevar (Pies)</small><b data-de="distancia_horizontal"></b><span class="m" data-metros="distancia_horizontal"></span></div>
+                <div><small>Altura a Llevar (Pies)</small><b data-de="altura_elevar"></b><span class="m" data-metros="altura_elevar"></span></div>
+                <div><small>Presión de Descarga (PSI)</small><b data-de="presion_descarga"></b><span class="m" id="rep_presion"></span></div>
+            </div>
+        </section>
+        <section>
+            <h2>3. Caudal y Resultados Finales del Cálculo</h2>
+            <div class="rejilla tres">
+                <div><small>Caudal (G.P.M.)</small><b data-de="gpm"></b></div>
+                <div><small>Factor Fricción / 100 ft</small><b data-de="factor_friccion"></b></div>
+                <div><small>Eficiencia Bomba (%)</small><b data-de="eficiencia"></b></div>
+            </div>
+            <div class="rejilla" style="gap:10px; margin-top:10px">
+                <div class="res principal"><small>CARGA DINÁMICA TOTAL</small><b data-de="res_cdt"></b><small>PIES (C.D.T.)</small></div>
+                <div class="res principal"><small>POTENCIA AL FRENO (BHP)</small><b data-de="res_bhp"></b><small data-efic>HP</small></div>
+                <div class="res "><small>Pérdida por Fricción Total</small><b data-de="res_perdida_friccion"></b><small>PIES</small></div>
+                <div class="res "><small>Potencia de Agua (WHP)</small><b data-de="res_whp"></b><small>HP</small></div>
+            </div>
+            <div class="detalle">
+                <span>Pérdida Tubería Fuera: <b data-de="res_p_fuera"></b></span>
+                <span>Pérdida Tubería Dentro: <b data-de="res_p_dentro"></b></span>
+                <span>Presión Descarga: <b data-de="res_p_descarga"></b></span>
+                <span>Barriles por Hora (55 gal): <b id="rep_bph"></b></span>
+            </div>
+        </section>
+        <footer>EL CÁLCULO ANTERIOR HA SIDO OBTENIDO CON LA INFORMACIÓN PROPORCIONADA POR EL CLIENTE.</footer>
+    </div>
+
+    <script>
+        // Llena el reporte impreso con los datos actuales
+        function llenarReporte() {
+            calculate();
+            document.querySelectorAll('#reporte [data-de]').forEach(el => {
+                const origen = document.getElementById(el.dataset.de);
+                let v = origen.tagName === 'INPUT' ? origen.value.trim() : origen.innerText;
+                if (el.dataset.de === 'fecha' && v) v = v.split('-').reverse().join('/');
+                el.textContent = v || '—';
+            });
+            document.querySelectorAll('#reporte [data-metros]').forEach(el => {
+                const v = parseFloat(document.getElementById(el.dataset.metros).value);
+                el.textContent = isNaN(v) ? '' : '(' + (v * 0.3048).toFixed(2) + ' m)';
+            });
+            const psi = getNum('presion_descarga');
+            document.getElementById('rep_presion').textContent =
+                psi ? '(' + (psi * 2.31).toFixed(2) + ' ft / ' + (psi * 2.31 * 0.3048).toFixed(2) + ' m)' : '';
+            document.querySelector('#reporte [data-efic]').textContent = 'HP (a ' + getNum('eficiencia') + '% efic.)';
+            document.getElementById('rep_bph').textContent = (getNum('gpm') * 60 / 55).toFixed(2);
+        }
+        window.addEventListener('beforeprint', llenarReporte);
+    </script>
 
     <script>
         // Establecer fecha de hoy automáticamente
